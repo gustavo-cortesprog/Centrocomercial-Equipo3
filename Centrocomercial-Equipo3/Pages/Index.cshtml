@@ -52,6 +52,12 @@
             }
 
             .logo {
+                background: none;
+                border: none;
+                color: inherit;
+                padding: 0;
+                text-align: left;
+                cursor: pointer;
                 font-size: 25px;
                 font-weight: bold;
                 white-space: nowrap;
@@ -235,6 +241,22 @@
             .hero-badge {
                 font-size: 70px;
                 padding-right: 50px;
+            }
+
+            /* ===== EASTER EGG ===== */
+
+            .modo-fiesta #encabezadoMercado {
+                background: #54226e;
+            }
+
+            .modo-fiesta .hero {
+                background: linear-gradient(110deg, #54226e, #8d3474);
+            }
+
+            .hero .sorpresa {
+                color: #ffdc78;
+                font-weight: bold;
+                margin-bottom: 0;
             }
 
             .titulo {
@@ -447,21 +469,22 @@
 
     <!-- ===== CUERPO PRINCIPAL DE LA PÁGINA ===== -->
     <!-- ===== ENCABEZADO PRINCIPAL ===== -->
-    <header>
+    <header id="encabezadoMercado">
         <div class="barra">
 
             <!-- Nombre y pequeña descripción de la tienda -->
-            <div class="logo">
+            <button type="button" class="logo" onclick="prepararSorpresa()">
                 Mercado Central
                 <small>CALIDAD PARA TU HOGAR</small>
-            </div>
+            </button>
 
             <!-- Campo donde el usuario escribe el producto que desea buscar -->
             <input id="buscador"
                    class="buscador"
                    type="text"
                    placeholder="¿Qué estás buscando? Ej. leche, cereal, jabón..."
-                   onkeyup="buscar()">
+                   oninput="buscar()"
+                   onkeydown="revisarSorpresa(event)">
 
             <!-- Botón que abre o cierra el carrito de compras -->
             <button class="boton-carrito" onclick="mostrarCarrito()">
@@ -510,6 +533,7 @@
                     productos rápidamente.
                 </p>
                 <button onclick="ofertas()">Ver ofertas</button>
+                <p id="sorpresa" class="sorpresa" hidden>🥑 ¡Encontraste a Aguacatín!</p>
             </div>
 
             <div class="hero-badge">🛒</div>
@@ -605,6 +629,30 @@
             let carrito = [];
             // Guarda la categoría que actualmente está seleccionada.
             let categoriaActual = "todos";
+
+            // Primer paso: hacer clic en el logo para preparar la sorpresa.
+            let logoPulsado = false;
+
+            function prepararSorpresa() {
+                logoPulsado = true;
+                document.getElementById("carritoPanel").classList.remove("activo");
+                document.getElementById("buscador").focus();
+            }
+
+            // Segundo paso: escribir "fiesta" en el buscador y presionar Enter.
+            function revisarSorpresa(evento) {
+                if (evento.key !== "Enter" || !logoPulsado) return;
+
+                logoPulsado = false;
+                let buscador = document.getElementById("buscador");
+
+                if (buscador.value.trim().toLowerCase() !== "fiesta") return;
+
+                document.body.classList.add("modo-fiesta");
+                document.getElementById("sorpresa").hidden = false;
+                buscador.value = "";
+                buscar();
+            }
 
             // Genera visualmente las tarjetas de productos dentro de la página.
             function mostrarProductos(lista) {
